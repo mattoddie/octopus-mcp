@@ -64,9 +64,9 @@ const features = [
     text: "No OAuth dance. Kraken tokens are fetched, renewed and kept in memory, and neither the key nor a token ever appears in output or logs.",
   },
   {
-    icon: "🐳",
-    title: "Docker-first",
-    text: "A ~20 MB distroless image for amd64 and arm64. Non-root, read-only filesystem and no volume, because nothing is stored.",
+    icon: "📦",
+    title: "Install it your way",
+    text: "Homebrew on macOS or Linux, a one-click Claude Desktop bundle, or a ~20 MB distroless image for amd64 and arm64 that runs non-root with nothing stored.",
   },
   {
     icon: "🧪",
@@ -123,7 +123,7 @@ const brewConnectSnippet = `claude mcp add octopus \\
         url: Astro.site?.href,
         codeRepository: GITHUB,
         license: "https://opensource.org/licenses/MIT",
-        runtimePlatform: "Docker",
+        runtimePlatform: ["macOS", "Linux", "Windows", "Docker"],
         author: { "@type": "Person", name: "Matt Oddie", url: "https://mattoddie.dev/" },
         isPartOf: { "@type": "WebSite", name: "MCP servers by Matt Oddie", url: "https://mcp.mattoddie.dev/" },
       })}

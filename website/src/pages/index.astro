@@ -22,7 +22,7 @@ const bars = prices.map((v, i) => {
 const slotTime = (i: number) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
 const cheapWindow = { x: BAR.x0 + cheapestStart * BAR.step - 5, width: BAR.step * 4 + 1, label: `${slotTime(cheapestStart)} – ${slotTime(cheapestStart + 4)}` };
 const nowSlot = 20;
-const title = "octopus-mcp: talk to your energy";
+const title = "octopus-mcp: Octopus Energy MCP server for AI assistants";
 
 const toolsetIcons: Record<string, string> = {
   account: "🏠",

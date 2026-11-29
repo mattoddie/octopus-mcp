@@ -10,7 +10,7 @@ export const NAME = "octopus-mcp";
 export const GITHUB = `https://github.com/mattoddie/${NAME}`;
 // The landing page's meta description, and the summary at the top of /llms.txt.
 export const DESCRIPTION =
-  "An unofficial, open-source MCP server for Octopus Energy. Ask Claude and other AI assistants about your smart meter usage and costs, Agile prices, tariffs, bills and EV charging, and let them join Saving Sessions when you allow it. Runs from Homebrew, in Docker or in Claude Desktop.";
+  "Unofficial, open-source Octopus Energy MCP server: ask Claude and other AI assistants about your smart meter usage, costs, Agile prices, tariffs and bills.";
 
 // The sidebar's order. Pages not listed here follow, in file order.
 const ORDER = ["", "getting-started", "clients", "configuration", "usage", "tools", "deployment", "security", "compatibility", "troubleshooting"];

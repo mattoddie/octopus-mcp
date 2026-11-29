@@ -41,6 +41,59 @@ for (const [file, slug] of wanted) {
   else console.warn(`sync-docs: warning: ${file} not found, skipping /docs/${slug ? `${slug}/` : ""}`);
 }
 
+/**
+ * Search-result text for the main pages, by slug. Without an entry, a page's
+ * description is its first paragraph, which often reads badly out of context.
+ * Keep descriptions under 160 characters and say what someone searching would
+ * want to find.
+ */
+const SEO = {
+  "": {
+    title: "octopus-mcp documentation: the Octopus Energy MCP server",
+    description:
+      "Documentation for octopus-mcp, the unofficial open-source MCP server for Octopus Energy: setup, MCP clients, configuration, tools, security and troubleshooting.",
+  },
+  "getting-started": {
+    title: "Getting started with the Octopus Energy MCP server | octopus-mcp",
+    description:
+      "Set up octopus-mcp in about ten minutes: get your Octopus Energy API key, install it with Homebrew or Docker, connect Claude and ask your first question.",
+  },
+  clients: {
+    title: "Connect Claude and MCP clients to Octopus Energy | octopus-mcp",
+    description:
+      "Connect octopus-mcp to Claude Code, Claude Desktop, VS Code, Cursor or Codex, over Streamable HTTP or stdio, with Docker, the extension or a binary.",
+  },
+  configuration: {
+    description:
+      "Every octopus-mcp setting: Octopus Energy API key and account, the write switch, audit log, MCP transport, Docker secrets and toolsets.",
+  },
+  usage: {
+    description:
+      "Example questions about your Octopus Energy usage, costs and Agile prices, the built-in prompts, cost estimates, Intelligent Octopus and Saving Sessions.",
+  },
+  tools: {
+    title: "Octopus Energy MCP tool reference | octopus-mcp",
+    description:
+      "Every octopus-mcp tool and prompt with its arguments: account and bills, smart meter consumption, tariffs and Agile rates, Intelligent Octopus and Octoplus.",
+  },
+  deployment: {
+    description:
+      "Run octopus-mcp well: Docker Compose, image tags and upgrades, building from source, TLS behind a reverse proxy, hardening, Homebrew and release binaries.",
+  },
+  security: {
+    description:
+      "How octopus-mcp protects your Octopus Energy account: the threat model, read-only by default, handling the API key, recommended setups and network exposure.",
+  },
+  compatibility: {
+    description:
+      "What octopus-mcp supports: the Octopus Energy APIs it uses, UK accounts, smart meters and tariffs such as Agile, Go and Economy 7, and what isn't covered.",
+  },
+  troubleshooting: {
+    description:
+      "Fix common octopus-mcp problems: a restarting container, clients that can't connect, API key errors, missing consumption data, wrong costs and missing tools.",
+  },
+};
+
 const ALERTS = {
   NOTE: "note",
   TIP: "tip",
@@ -110,11 +163,18 @@ function convert(file, slug) {
   const firstParagraph = md.split("\n\n").find((p) => p.trim() && !/^[#|<:`-]/.test(p.trim()));
   let description = firstParagraph ? plain(firstParagraph) : "";
   if (description.length > 160) description = `${description.slice(0, 157).replace(/\s+\S*$/, "")}…`;
+  const seo = SEO[slug] ?? {};
+  if (seo.description) {
+    if (seo.description.length > 160) throw new Error(`${file}: SEO description is over 160 characters`);
+    description = seo.description;
+  }
 
   const frontmatter = [
     "---",
     `title: ${JSON.stringify(title)}`,
     description && `description: ${JSON.stringify(description)}`,
+    // Starlight lets a page's own <title> replace the default "Title | octopus-mcp".
+    seo.title && `head:\n  - tag: title\n    content: ${JSON.stringify(seo.title)}`,
     `editUrl: ${JSON.stringify(`${GITHUB}/edit/main/${file}`)}`,
     "---",
     `<!-- Generated from ${file} by scripts/sync-docs.mjs. Edit that file instead. -->`,

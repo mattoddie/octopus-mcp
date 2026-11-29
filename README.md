@@ -6,7 +6,7 @@
 
 **Talk to your energy.**
 
-An open-source [Model Context Protocol](https://modelcontextprotocol.io) server for **Octopus Energy** customers in the UK. It lets Claude and other AI assistants read your smart meter usage, costs, tariffs and bills, find the cheapest Agile half-hours and, if you allow it, manage Intelligent Octopus EV charging and join Saving Sessions, all from one small Docker container.
+An open-source [Model Context Protocol](https://modelcontextprotocol.io) server for **Octopus Energy** customers in the UK. It lets Claude and other AI assistants read your smart meter usage, costs, tariffs and bills, find the cheapest Agile half-hours and, if you allow it, manage Intelligent Octopus EV charging and join Saving Sessions. Install it with Homebrew, run it in Docker, or add it to Claude Desktop in one click.
 
 [![CI](https://github.com/mattoddie/octopus-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mattoddie/octopus-mcp/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mattoddie/octopus-mcp?sort=semver)](https://github.com/mattoddie/octopus-mcp/releases)
@@ -38,7 +38,11 @@ Ask about your energy in plain English. The assistant picks from **26 tools** to
 
 ## Highlights
 
-- **🐳 Docker-first and tiny.** One image (`ghcr.io/mattoddie/octopus-mcp`) for `linux/amd64` and `linux/arm64`, about 20 MB. It's a single static Go binary on a distroless base, with no shell or package manager, running as a non-root user with nothing to write. It serves Streamable HTTP for a long-running service, or stdio for `docker run -i`. Each release also has plain binaries for macOS, Linux and Windows on `amd64` and `arm64` to run on their own, and for Claude Desktop there's a one-click extension bundle (`.mcpb`) that needs no Docker.
+- **📦 Install it your way.** It's a single static Go binary with no dependencies:
+  - `brew install mattoddie/tap/octopus-mcp` on macOS or Linux.
+  - A tiny Docker image (`ghcr.io/mattoddie/octopus-mcp`, about 20 MB) for `linux/amd64` and `linux/arm64`, on a distroless base with no shell or package manager, running as a non-root user with nothing to write. It serves Streamable HTTP for a long-running service.
+  - A one-click extension bundle (`.mcpb`) for Claude Desktop.
+  - Plain binaries for macOS, Linux and Windows on `amd64` and `arm64`.
 - **💷 Real costs, half-hour by half-hour.** Consumption is priced with the actual unit rate for every half-hour from the tariff you were on at the time, plus standing charges, so Agile, Go, Intelligent Go, Cosy, Flux and Tracker are costed properly.
 - **🕑 Cheapest-time finder.** Finds the cheapest continuous block for a job, runner-up times and the cheapest half-hours, and says what it'll cost against running it now.
 - **🔥 Honest about units.** SMETS2 gas meters report m³. octopus-mcp knows which your meter uses, converts with the standard formula, and tells you what it assumed.
@@ -49,11 +53,30 @@ Ask about your energy in plain English. The assistant picks from **26 tools** to
 
 ## Quick start
 
-You need Docker, an Octopus Energy account (with a smart meter for usage data) and an MCP client such as [Claude Code](https://claude.com/claude-code).
+You need an Octopus Energy account (with a smart meter for usage data) and an MCP client such as [Claude Code](https://claude.com/claude-code).
 
 **1. Get your API key** from **[Personal details → API access](https://octopus.energy/dashboard/new/accounts/personal-details/api-access)** in your Octopus account. Note your account number (`A-1234ABCD`) too.
 
-**2. Set up and start the server.**
+**2. Install and connect.** Pick one of these.
+
+### With Homebrew (macOS or Linux)
+
+Your MCP client starts the server when it needs it, over stdio. There's nothing to keep running and no `MCP_AUTH_TOKEN` to set.
+
+```sh
+brew install mattoddie/tap/octopus-mcp
+OCTOPUS_API_KEY=sk_live_... octopus-mcp status   # checks the API key
+
+claude mcp add octopus \
+  --env OCTOPUS_API_KEY=sk_live_... \
+  -- "$(brew --prefix)/bin/octopus-mcp"
+```
+
+If your key can see more than one account, add `--env OCTOPUS_ACCOUNT=A-1234ABCD` too. Now ask *"What tariff am I on, and what's my electricity price right now?"* in Claude Code. `brew upgrade` picks up new releases. For VS Code, Cursor or Codex, see [Without Docker](docs/clients.md#without-docker).
+
+### With Docker (a long-running service)
+
+Run it once on a server or NAS and connect any number of clients over HTTP.
 
 ```sh
 mkdir octopus-mcp && cd octopus-mcp
@@ -63,26 +86,22 @@ curl -fsSL https://raw.githubusercontent.com/mattoddie/octopus-mcp/main/example.
 # and a random MCP_AUTH_TOKEN (e.g. `openssl rand -hex 32`)
 docker compose up -d
 docker compose exec octopus-mcp /octopus-mcp status   # checks the API key
-```
 
-**3. Connect your assistant.**
-
-```sh
 claude mcp add --transport http octopus http://<docker-host>:8080/mcp \
   --header "Authorization: Bearer <MCP_AUTH_TOKEN>"
 ```
 
-Now ask *"What tariff am I on, and what's my electricity price right now?"* in Claude Code.
+For other clients, see [Connecting MCP clients](docs/clients.md). Docker also has a [stdio mode](docs/clients.md#stdio-mode) with `docker run -i`.
 
-**Using Claude Desktop on a Mac or Windows PC?** You don't need Docker at all. Download the `.mcpb` bundle for your computer from the [latest release](https://github.com/mattoddie/octopus-mcp/releases/latest), open it, and enter your API key in the settings. See [Claude Desktop](docs/clients.md#claude-desktop).
+### Claude Desktop in one click
 
-Using **VS Code, Cursor or Codex**? See [Connecting MCP clients](docs/clients.md). Prefer not to run a service? Use [stdio mode](docs/clients.md#stdio-mode) with `docker run -i`, or a [release binary](docs/deployment.md#running-without-docker) without Docker. On macOS or Linux: `brew install mattoddie/tap/octopus-mcp`.
+On a Mac or Windows PC, download the `.mcpb` bundle for your computer from the [latest release](https://github.com/mattoddie/octopus-mcp/releases/latest), open it, and enter your API key in the settings. See [Claude Desktop](docs/clients.md#claude-desktop).
 
 octopus-mcp is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.mattoddie/octopus-mcp) as `io.github.mattoddie/octopus-mcp`, so clients that install from the registry can find it there, with the Docker image and the bundles.
 
 ## Turning on changes
 
-Out of the box the assistant can look but not touch. To let it change Intelligent Octopus charging settings, start a bump charge and join Saving Sessions, add this to `.env` and restart:
+Out of the box the assistant can look but not touch. To let it change Intelligent Octopus charging settings, start a bump charge and join Saving Sessions, set these variables. With Homebrew, add them as more `--env` options to `claude mcp add`, or to `env` in your client's config. With Docker, add them to `.env` and run `docker compose up -d`.
 
 ```sh
 OCTOPUS_ALLOW_WRITES=true

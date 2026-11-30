@@ -23,6 +23,7 @@ const slotTime = (i: number) => `${String(Math.floor(i / 2)).padStart(2, "0")}:$
 const cheapWindow = { x: BAR.x0 + cheapestStart * BAR.step - 5, width: BAR.step * 4 + 1, label: `${slotTime(cheapestStart)} – ${slotTime(cheapestStart + 4)}` };
 const nowSlot = 20;
 const title = "octopus-mcp: Octopus Energy MCP server for AI assistants";
+const VIDEO = { id: "5xBM69TDe9M", title: "Talk to your energy with AI: the octopus-mcp trailer", seconds: 140 };
 
 const toolsetIcons: Record<string, string> = {
   account: "🏠",
@@ -126,6 +127,20 @@ const brewConnectSnippet = `claude mcp add octopus \\
         runtimePlatform: ["macOS", "Linux", "Windows", "Docker"],
         author: { "@type": "Person", name: "Matt Oddie", url: "https://mattoddie.dev/" },
         isPartOf: { "@type": "WebSite", name: "MCP servers by Matt Oddie", url: "https://mcp.mattoddie.dev/" },
+      })}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: VIDEO.title,
+        description: "Ask your electricity bill questions in plain English, then let your AI assistant help you pay less.",
+        thumbnailUrl: new URL("/trailer-poster.jpg", Astro.site).href,
+        uploadDate: "2026-11-30",
+        duration: `PT${Math.floor(VIDEO.seconds / 60)}M${VIDEO.seconds % 60}S`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${VIDEO.id}`,
+        contentUrl: `https://www.youtube.com/watch?v=${VIDEO.id}`,
       })}
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -247,6 +262,21 @@ const brewConnectSnippet = `claude mcp add octopus \\
         <div><strong>{totals.toolsets}</strong><span>toolsets</span></div>
         <div><strong>{totals.prompts}</strong><span>guided prompts</span></div>
         <div><strong>~20 MB</strong><span>distroless image</span></div>
+      </section>
+
+      <!-- Trailer: a poster that links to YouTube, swapped for the player on click so nothing loads from YouTube until then -->
+      <section class="section wrap" aria-labelledby="trailer-h">
+        <div class="section-head">
+          <p class="kicker">See it in action</p>
+          <h2 id="trailer-h">What did that toast cost?</h2>
+        </div>
+        <div class="trailer">
+          <a class="trailer-play" href={`https://www.youtube.com/watch?v=${VIDEO.id}`} data-video={VIDEO.id} data-title={VIDEO.title}>
+            <img src="/trailer-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+            <span class="trailer-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" /></svg></span>
+            <span class="trailer-label">Play the trailer <span>2:20</span></span>
+          </a>
+        </div>
       </section>
 
       <!-- Examples -->
@@ -501,6 +531,21 @@ const brewConnectSnippet = `claude mcp add octopus \\
     </footer>
 
     <script>
+      // Trailer: swap the poster for the YouTube player (privacy-enhanced mode) when it's clicked.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("a.trailer-play")) {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
+          frame.title = link.dataset.title ?? "Video";
+          frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          frame.allowFullscreen = true;
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
+          link.replaceWith(frame);
+          frame.focus();
+        });
+      }
+
       // Copy buttons
       for (const btn of document.querySelectorAll<HTMLButtonElement>("button.copy")) {
         btn.addEventListener("click", async () => {
@@ -778,6 +823,34 @@ const brewConnectSnippet = `claude mcp add octopus \\
       /* Sections */
       .section { padding: 110px 0 0; }
       .section-head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+      .trailer {
+        position: relative; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; overflow: hidden;
+        border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(245, 158, 11, 0.15), 0 0 80px rgba(245, 158, 11, 0.16);
+      }
+      .trailer iframe, .trailer-play, .trailer-play img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .trailer-play { display: block; color: #fff; text-decoration: none; }
+      .trailer-play img { object-fit: cover; transition: transform 0.6s ease, filter 0.3s ease; }
+      .trailer-play:hover img, .trailer-play:focus-visible img { transform: scale(1.02); filter: brightness(0.85); }
+      .trailer-btn {
+        position: absolute; left: 66%; top: 24%; width: 84px; height: 84px; margin: -42px 0 0 -42px; /* in the steam above the kettle, clear of the poster's text */
+        display: grid; place-items: center; border-radius: 50%; color: #1a1205;
+        background: linear-gradient(135deg, var(--yellow), var(--amber), var(--orange));
+        box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08), 0 12px 40px rgba(245, 158, 11, 0.45);
+        transition: transform 0.2s ease;
+      }
+      .trailer-btn svg { margin-left: 4px; }
+      .trailer-play:hover .trailer-btn, .trailer-play:focus-visible .trailer-btn { transform: scale(1.08); }
+      .trailer-label {
+        position: absolute; right: 20px; bottom: 18px; padding: 8px 14px; border-radius: 999px;
+        background: rgba(18, 12, 6, 0.72); border: 1px solid var(--line); font: 600 14px var(--sans);
+      }
+      .trailer-label span { color: var(--muted); font: 500 13px var(--mono); margin-left: 6px; }
+      @media (max-width: 640px) {
+        .trailer-btn { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+        .trailer-btn svg { width: 22px; height: 22px; }
+        .trailer-label { display: none; }
+      }
       .section-head.left { text-align: left; margin: 0; }
       .kicker { margin: 0 0 12px; font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: #facc15; }
       h2 { font-size: clamp(32px, 4.2vw, 48px); font-weight: 700; }

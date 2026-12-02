@@ -6,6 +6,10 @@ For octopus-mcp, the "public API" is the set of tool names, their arguments, the
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-02
+
+A bug fix release: price lookups work again while Octopus moves its API to a new address. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.
+
 ### Fixed
 
 - Price lookups (unit rates, standing charges and the costs worked out from them) no longer fail with HTTP 410 `DOMAIN_MIGRATED`. Octopus sends that for some requests while it moves its API to `api.oegb-kraken.energy`. Public requests now retry once at the new address, but only over https, on an Octopus domain and with the same path. Requests that carry the API key never follow it, so the key still only goes to `OCTOPUS_API_URL`. Instead, their error says where the API has moved.
@@ -165,7 +169,8 @@ First release, not yet tagged. It hasn't yet been tested against a live Octopus 
 - Multi-arch distroless Docker image (`linux/amd64`, `linux/arm64`) published to GHCR on each release, with SBOM and provenance attestation.
 - Documentation, including a tool reference generated from the code, and a website.
 
-[Unreleased]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mattoddie/octopus-mcp/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/mattoddie/octopus-mcp/compare/v0.3.2...v0.4.0

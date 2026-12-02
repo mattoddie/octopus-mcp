@@ -26,6 +26,9 @@ import (
 type Error struct {
 	Status  int
 	Message string
+	// MovedTo is the new URL from an HTTP 410 DOMAIN_MIGRATED response, which
+	// Octopus sends while it moves parts of its API to a new domain, or "".
+	MovedTo string
 }
 
 func (e *Error) Error() string { return e.Message }
@@ -92,6 +95,9 @@ type Client struct {
 	http *http.Client
 	// Now is the clock, replaceable in tests.
 	Now func() time.Time
+	// AllowMove reports whether a public request may follow Octopus's
+	// DOMAIN_MIGRATED notice to this URL (see followMove), replaceable in tests.
+	AllowMove func(*url.URL) bool
 
 	mu         sync.Mutex
 	token      string
@@ -116,10 +122,28 @@ type Client struct {
 // New creates a client.
 func New(cfg config.Octopus) *Client {
 	return &Client{
-		cfg:  cfg,
-		http: &http.Client{Timeout: cfg.Timeout, CheckRedirect: noRedirects},
-		Now:  time.Now,
+		cfg:       cfg,
+		http:      &http.Client{Timeout: cfg.Timeout, CheckRedirect: noRedirects},
+		Now:       time.Now,
+		AllowMove: allowedMove,
 	}
+}
+
+// migrationDomains are the domains Octopus's API lives on or is moving to.
+var migrationDomains = []string{"octopus.energy", "oegb-kraken.energy"}
+
+// allowedMove accepts an https URL on one of migrationDomains (or a subdomain).
+func allowedMove(u *url.URL) bool {
+	if u.Scheme != "https" || u.User != nil || u.Port() != "" {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	for _, d := range migrationDomains {
+		if host == d || strings.HasSuffix(host, "."+d) {
+			return true
+		}
+	}
+	return false
 }
 
 // noRedirects returns redirects as responses instead of following them, so the
@@ -263,11 +287,15 @@ func (c *Client) RESTURL(path string, q url.Values) string {
 
 func (c *Client) rest(ctx context.Context, path string, q url.Values, auth bool, out any) error {
 	u := c.RESTURL(path, q)
-	data, err := c.do(ctx, http.MethodGet, u, nil, func(r *http.Request) {
+	prepare := func(r *http.Request) {
 		if auth {
 			r.SetBasicAuth(c.cfg.APIKey, "")
 		}
-	})
+	}
+	data, err := c.do(ctx, http.MethodGet, u, nil, prepare)
+	if err != nil {
+		data, err = c.followMove(ctx, u, auth, err, prepare)
+	}
 	if err != nil {
 		return err
 	}
@@ -280,6 +308,51 @@ func (c *Client) rest(ctx context.Context, path string, q url.Values, auth bool,
 		return fmt.Errorf("GET %s: unexpected response: %w", path, err)
 	}
 	return nil
+}
+
+// followMove retries a public GET once at the new URL Octopus gives in an HTTP
+// 410 DOMAIN_MIGRATED response, which it sends for some requests (not all)
+// while it moves the API to a new domain. Only requests without credentials
+// follow it, and only to an allowed https host with the same path and query,
+// so the API key still never goes anywhere but OCTOPUS_API_URL. Otherwise the
+// error says where the API has moved.
+func (c *Client) followMove(ctx context.Context, u string, auth bool, err error, prepare func(*http.Request)) ([]byte, error) {
+	var e *Error
+	if !errors.As(err, &e) || e.MovedTo == "" {
+		return nil, err
+	}
+	from, perr := url.Parse(u)
+	to, terr := url.Parse(e.MovedTo)
+	if perr != nil || terr != nil {
+		return nil, err
+	}
+	samePlace := to.EscapedPath() == from.EscapedPath() && to.Query().Encode() == from.Query().Encode()
+	if !auth && samePlace && c.AllowMove != nil && c.AllowMove(to) {
+		return c.do(ctx, http.MethodGet, to.String(), nil, prepare)
+	}
+	e.Message += c.redact(fmt.Sprintf(" Octopus says this API has moved to %s://%s; if it keeps happening, set OCTOPUS_API_URL to that.", to.Scheme, to.Host))
+	return nil, e
+}
+
+// movedTo returns the newUrl of a DOMAIN_MIGRATED error body, or "".
+func movedTo(data []byte) string {
+	var body struct {
+		Errors []struct {
+			Extensions struct {
+				ErrorType string `json:"errorType"`
+				NewURL    string `json:"newUrl"`
+			} `json:"extensions"`
+		} `json:"errors"`
+	}
+	if json.Unmarshal(data, &body) != nil {
+		return ""
+	}
+	for _, x := range body.Errors {
+		if x.Extensions.ErrorType == "DOMAIN_MIGRATED" && x.Extensions.NewURL != "" {
+			return x.Extensions.NewURL
+		}
+	}
+	return ""
 }
 
 // Page is the result of fetching a paged REST list.
@@ -634,10 +707,14 @@ func (c *Client) do(ctx context.Context, method, u string, payload []byte, prepa
 			}
 			continue
 		}
-		return nil, &Error{
+		e := &Error{
 			Status:  resp.StatusCode,
 			Message: c.redact(fmt.Sprintf("%s failed (HTTP %d): %s.%s", label, resp.StatusCode, errorMessage(resp.StatusCode, data), hint(resp.StatusCode, u))),
 		}
+		if resp.StatusCode == http.StatusGone {
+			e.MovedTo = movedTo(data)
+		}
+		return nil, e
 	}
 }
 
@@ -668,6 +745,19 @@ func errorMessage(status int, data []byte) string {
 	case map[string]any:
 		if d, ok := v["detail"].(string); ok && d != "" {
 			return strings.TrimRight(d, ".")
+		}
+		if errs, ok := v["errors"].([]any); ok && len(errs) > 0 {
+			var msgs []string
+			for _, x := range errs {
+				if m, ok := x.(map[string]any); ok {
+					if s, ok := m["message"].(string); ok && s != "" {
+						msgs = append(msgs, strings.TrimRight(s, "."))
+					}
+				}
+			}
+			if len(msgs) > 0 {
+				return truncate(strings.Join(msgs, "; "), 300)
+			}
 		}
 		var parts []string
 		keys := make([]string, 0, len(v))

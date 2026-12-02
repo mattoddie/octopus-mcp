@@ -6,6 +6,10 @@ For octopus-mcp, the "public API" is the set of tool names, their arguments, the
 
 ## [Unreleased]
 
+### Fixed
+
+- Price lookups (unit rates, standing charges and the costs worked out from them) no longer fail with HTTP 410 `DOMAIN_MIGRATED`. Octopus sends that for some requests while it moves its API to `api.oegb-kraken.energy`. Public requests now retry once at the new address, but only over https, on an Octopus domain and with the same path. Requests that carry the API key never follow it, so the key still only goes to `OCTOPUS_API_URL`. Instead, their error says where the API has moved.
+
 ## [0.5.1] - 2026-11-27
 
 A maintenance release with an updated Docker base image. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.

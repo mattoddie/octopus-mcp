@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -200,5 +201,84 @@ func TestCarbonIntensityRequests(t *testing.T) {
 	}
 	if len(auth) != 2 || auth[0] != "" || auth[1] != "" {
 		t.Errorf("credentials sent: %q", auth)
+	}
+}
+
+// Octopus answers some requests with HTTP 410 DOMAIN_MIGRATED while it moves the
+// API to a new domain. A public request follows it once to an allowed host; a
+// request carrying the API key never does.
+func TestDomainMigrated(t *testing.T) {
+	var reached atomic.Int32
+	var sawAuth atomic.Bool
+	moved := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reached.Add(1)
+		if r.Header.Get("Authorization") != "" {
+			sawAuth.Store(true)
+		}
+		w.Write([]byte(`{"count":1,"next":null,"results":[{"value_inc_vat":59.26}]}`))
+	}))
+	defer moved.Close()
+	newPath := "" // when set, the notice points at a different path
+	old := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := r.URL.RequestURI()
+		if newPath != "" {
+			p = newPath
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusGone)
+		json.NewEncoder(w).Encode(map[string]any{"errors": []any{map[string]any{
+			"message":    "This API address has changed. Please use " + moved.URL + p,
+			"extensions": map[string]any{"errorType": "DOMAIN_MIGRATED", "newUrl": moved.URL + p},
+		}}})
+	}))
+	defer old.Close()
+	c := octopus.New(config.Octopus{APIKey: octopustest.APIKey, APIURL: old.URL, GraphQLURL: old.URL + "/v1/graphql/", Timeout: 5 * time.Second})
+	c.AllowMove = func(u *url.URL) bool { return "http://"+u.Host == moved.URL }
+	ctx := context.Background()
+	path := "/products/AGILE-24-10-01/electricity-tariffs/E-1R-AGILE-24-10-01-H/standing-charges/"
+	q := url.Values{"period_from": {"2025-12-01T00:00:00Z"}}
+
+	page, err := c.GetPages(ctx, path, q, false, 10)
+	if err != nil || len(page.Results) != 1 || reached.Load() != 1 {
+		t.Fatalf("public request: %v, %+v, reached %d", err, page, reached.Load())
+	}
+
+	reached.Store(0)
+	err = c.Get(ctx, "/accounts/A-1234ABCD/", nil, nil)
+	if err == nil || !strings.Contains(err.Error(), "OCTOPUS_API_URL") || !strings.Contains(err.Error(), "This API address has changed") {
+		t.Errorf("authenticated request: %v", err)
+	}
+	if reached.Load() != 0 || sawAuth.Load() {
+		t.Errorf("an authenticated request followed the move (reached %d, sent key %v)", reached.Load(), sawAuth.Load())
+	}
+
+	newPath = "/v1/accounts/A-1234ABCD/"
+	if err := c.GetPublic(ctx, path, q, nil); err == nil || reached.Load() != 0 {
+		t.Errorf("a move to a different path was followed: %v, reached %d", err, reached.Load())
+	}
+	newPath = ""
+
+	c.AllowMove = octopus.New(config.Octopus{}).AllowMove
+	if err := c.GetPublic(ctx, path, q, nil); err == nil || reached.Load() != 0 {
+		t.Errorf("a move to a host off the allowlist was followed: %v, reached %d", err, reached.Load())
+	}
+}
+
+func TestDefaultAllowMove(t *testing.T) {
+	allow := octopus.New(config.Octopus{}).AllowMove
+	for raw, want := range map[string]bool{
+		"https://api.oegb-kraken.energy/v1/products/":      true,
+		"https://api.octopus.energy/v1/products/":          true,
+		"http://api.oegb-kraken.energy/v1/products/":       false,
+		"https://api.oegb-kraken.energy:8443/v1/products/": false,
+		"https://user@api.oegb-kraken.energy/v1/products/": false,
+		"https://oegb-kraken.energy.example.com/v1/":       false,
+		"https://evil-oegb-kraken.energy/v1/":              false,
+		"https://example.com/v1/products/":                 false,
+	} {
+		u, _ := url.Parse(raw)
+		if got := allow(u); got != want {
+			t.Errorf("%s: got %v, want %v", raw, got, want)
+		}
 	}
 }

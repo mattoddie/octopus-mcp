@@ -6,6 +6,15 @@ For octopus-mcp, the "public API" is the set of tool names, their arguments, the
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-06
+
+A maintenance release with updated dependencies. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.
+
+### Changed
+
+- Updated the official MCP Go SDK to 1.9.0. It now checks a prompt's required arguments itself, so leaving one out gets the SDK's error message.
+- The Docker image is built on the latest `gcr.io/distroless/static-debian13` base image.
+
 ## [0.5.2] - 2026-12-02
 
 A bug fix release: price lookups work again while Octopus moves its API to a new address. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.
@@ -169,7 +178,8 @@ First release, not yet tagged. It hasn't yet been tested against a live Octopus 
 - Multi-arch distroless Docker image (`linux/amd64`, `linux/arm64`) published to GHCR on each release, with SBOM and provenance attestation.
 - Documentation, including a tool reference generated from the code, and a website.
 
-[Unreleased]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/mattoddie/octopus-mcp/compare/v0.4.0...v0.5.0

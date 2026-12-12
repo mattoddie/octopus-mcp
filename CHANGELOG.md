@@ -6,6 +6,10 @@ For octopus-mcp, the "public API" is the set of tool names, their arguments, the
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-12
+
+A patch release with Go 1.27.5's security fixes and an MCP Go SDK fix for integer arguments. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.
+
 ### Fixed
 
 - Integer arguments written as `3.0` or `1e2` are accepted again. Updated the official MCP Go SDK to 1.9.1, which fixes this regression from 1.9.0.
@@ -186,7 +190,8 @@ First release, not yet tagged. It hasn't yet been tested against a live Octopus 
 - Multi-arch distroless Docker image (`linux/amd64`, `linux/arm64`) published to GHCR on each release, with SBOM and provenance attestation.
 - Documentation, including a tool reference generated from the code, and a website.
 
-[Unreleased]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/mattoddie/octopus-mcp/compare/v0.5.0...v0.5.1

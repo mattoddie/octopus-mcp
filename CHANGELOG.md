@@ -6,6 +6,10 @@ For octopus-mcp, the "public API" is the set of tool names, their arguments, the
 
 ## [Unreleased]
 
+### Security
+
+- Built with Go 1.27.5, which fixes five vulnerabilities in the standard library's `net/http`, `encoding/json` and media type parsing (GO-2026-7037, GO-2026-7038, GO-2026-7049, GO-2026-7051 and GO-2026-7052).
+
 ## [0.5.3] - 2026-12-06
 
 A maintenance release with updated dependencies. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.

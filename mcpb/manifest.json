@@ -13,8 +13,8 @@
     "type": "git",
     "url": "https://github.com/mattoddie/octopus-mcp"
   },
-  "homepage": "https://octopus-mcp.mattoddie.dev",
-  "documentation": "https://octopus-mcp.mattoddie.dev/docs/clients/#claude-desktop",
+  "homepage": "https://mcp.mattoddie.dev/octopus/",
+  "documentation": "https://mcp.mattoddie.dev/octopus/docs/clients/#claude-desktop",
   "support": "https://github.com/mattoddie/octopus-mcp/issues",
   "icon": "icon.png",
   "server": {

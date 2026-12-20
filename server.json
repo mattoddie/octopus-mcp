@@ -7,7 +7,7 @@
     "url": "https://github.com/mattoddie/octopus-mcp",
     "source": "github"
   },
-  "websiteUrl": "https://octopus-mcp.mattoddie.dev",
+  "websiteUrl": "https://mcp.mattoddie.dev/octopus/",
   "version": "0.0.0-dev",
   "packages": [
     {

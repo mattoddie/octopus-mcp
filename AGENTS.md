@@ -16,7 +16,7 @@ make docs-check   # CI's check that the generated files match the code
 - `cmd/octopus-mcp/`: the server binary
 - `internal/tools/`: the MCP tools, grouped by toolset
 - `internal/octopus/`: the Octopus Energy API client
-- `docs/`: the user docs. `website/` (the site at octopus-mcp.mattoddie.dev) copies them in at build time, so edit `docs/`, not the website.
+- `docs/`: the user docs. `website/` (the site at mcp.mattoddie.dev/octopus) copies them in at build time, so edit `docs/`, not the website.
 
 ## Rules
 

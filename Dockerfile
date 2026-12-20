@@ -23,7 +23,7 @@ FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c86
 LABEL org.opencontainers.image.title="octopus-mcp" \
       org.opencontainers.image.description="MCP server for Octopus Energy (unofficial)" \
       org.opencontainers.image.source="https://github.com/mattoddie/octopus-mcp" \
-      org.opencontainers.image.documentation="https://octopus-mcp.mattoddie.dev/docs/" \
+      org.opencontainers.image.documentation="https://mcp.mattoddie.dev/octopus/docs/" \
       org.opencontainers.image.licenses="MIT" \
       io.modelcontextprotocol.server.name="io.github.mattoddie/octopus-mcp"
 COPY --from=build /out/octopus-mcp /octopus-mcp

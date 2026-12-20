@@ -6,6 +6,10 @@ For octopus-mcp, the "public API" is the set of tool names, their arguments, the
 
 ## [Unreleased]
 
+### Changed
+
+- The website and docs moved to [mcp.mattoddie.dev/octopus](https://mcp.mattoddie.dev/octopus/), next to the other MCP servers. The old address, octopus-mcp.mattoddie.dev, redirects there.
+
 ## [0.5.4] - 2026-12-12
 
 A patch release with Go 1.27.5's security fixes and an MCP Go SDK fix for integer arguments. octopus-mcp still has 26 tools (22 read and 4 write) and 5 prompts.

@@ -13,9 +13,9 @@ An open-source [Model Context Protocol](https://modelcontextprotocol.io) server 
 [![Container image](https://img.shields.io/badge/ghcr.io-mattoddie%2Foctopus--mcp-2496ED?logo=docker&logoColor=white)](https://github.com/mattoddie/octopus-mcp/pkgs/container/octopus-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**[octopus-mcp.mattoddie.dev](https://octopus-mcp.mattoddie.dev)**
+**[mcp.mattoddie.dev/octopus](https://mcp.mattoddie.dev/octopus/)**
 
-[Quick start](#quick-start) · [Documentation](https://octopus-mcp.mattoddie.dev/docs/) · [Tool reference](docs/tools.md) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Documentation](https://mcp.mattoddie.dev/octopus/docs/) · [Tool reference](docs/tools.md) · [Contributing](CONTRIBUTING.md)
 
 <a href="https://www.youtube.com/watch?v=5xBM69TDe9M"><img src="docs/assets/trailer.jpg" alt="Watch the octopus-mcp trailer on YouTube (2:20)" width="640"></a>
 
@@ -129,7 +129,7 @@ See the **[tool reference](docs/tools.md)** for every tool and argument. Ready-m
 
 ## Documentation
 
-The docs are also published at **[octopus-mcp.mattoddie.dev/docs](https://octopus-mcp.mattoddie.dev/docs/)**, with search.
+The docs are also published at **[mcp.mattoddie.dev/octopus/docs](https://mcp.mattoddie.dev/octopus/docs/)**, with search.
 
 | | |
 |---|---|
